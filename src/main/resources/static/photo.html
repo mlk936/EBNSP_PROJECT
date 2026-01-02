@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Test affichage photo intervention</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    img { max-width: 400px; max-height: 300px; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+<h1>Photo intervention test</h1>
+<div id="photoContainer">
+  <p>Chargement de la photo...</p>
+</div>
+
+<script>
+  async function loadPhoto() {
+      try {
+          const res = await fetch('/api/interventions');
+          if (!res.ok) throw new Error('Erreur lors de la récupération');
+          const data = await res.json();
+
+          if (data.length === 0) {
+              document.getElementById('photoContainer').innerText = 'Aucune intervention trouvée';
+              return;
+          }
+
+          // On prend la première intervention
+          const photoPath = data[0].photo;
+
+          if (!photoPath) {
+              document.getElementById('photoContainer').innerText = 'Pas de photo disponible';
+              return;
+          }
+
+          // Correction du chemin Windows vers URL (remplacer \ par /)
+          const correctedPath = photoPath.replace(/\\\\/g, '/').replace(/\\/g, '/');
+
+          // Créer un élément image
+          const img = document.createElement('img');
+          img.src = '/' + correctedPath;
+          img.alt = 'Photo intervention';
+
+          // Vider le container puis ajouter l'image
+          const container = document.getElementById('photoContainer');
+          container.innerHTML = '';
+          container.appendChild(img);
+
+      } catch (error) {
+          document.getElementById('photoContainer').innerText = 'Erreur : ' + error.message;
+      }
+  }
+
+  loadPhoto();
+</script>
+</body>
+</html>

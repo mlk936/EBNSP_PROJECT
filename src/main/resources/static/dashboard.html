@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>eBNSP Admin Dashboard</title>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/startbootstrap-sb-admin-2/4.1.4/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+</head>
+<body id="page-top">
+<div id="wrapper">
+    <!-- Sidebar -->
+    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+        <a class="sidebar-brand d-flex align-items-center justify-content-center" href="dashboard.html">
+            <div class="sidebar-brand-icon rotate-n-15"><i class="fas fa-fire"></i></div>
+            <div class="sidebar-brand-text mx-3">eBNSP Admin</div>
+        </a>
+        <hr class="sidebar-divider my-0">
+        <li class="nav-item active"><a class="nav-link" href="dashboard.html"><i class="fas fa-fw fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+        <hr class="sidebar-divider">
+        <div class="sidebar-heading">Gestion</div>
+        <li class="nav-item"><a class="nav-link" href="interventions.html"><i class="fas fa-fw fa-fire-extinguisher"></i><span>Interventions</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="agents.html"><i class="fas fa-fw fa-user"></i><span>Agents</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="admin.html"><i class="fas fa-fw fa-user"></i><span>Admin</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="listUsers.html"><i class="fas fa-fw fa-user"></i><span>Utilisateurs</span></a></li>
+
+        <li class="nav-item"><a class="nav-link" href="rapports.html"><i class="fas fa-fw fa-file-alt"></i><span>Rapports</span></a></li>
+        <hr class="sidebar-divider d-none d-md-block">
+        <div class="text-center d-none d-md-inline">
+            <button class="rounded-circle border-0" id="sidebarToggle"></button>
+        </div>
+    </ul>
+
+    <!-- Content Wrapper -->
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <!-- Topbar -->
+            <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                <button id="sidebarToggleTop" class="rounded-circle border-0"><i class="fa fa-bars"></i></button>
+                <form class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
+                    <div class="input-group">
+                        <input type="text" class="form-control bg-light border-0 small" placeholder="Rechercher une intervention..." aria-label="Search">
+                        <div class="input-group-append"><button class="btn btn-primary" type="button"><i class="fas fa-search fa-sm"></i></button></div>
+                    </div>
+                </form>
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item dropdown no-arrow mx-1">
+                        <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button" data-bs-toggle="dropdown"><i class="fas fa-bell fa-fw"></i><span class="badge badge-danger badge-counter">3+</span></a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow animated--grow-in" aria-labelledby="alertsDropdown">
+                            <li class="dropdown-header">Centre de notifications</li>
+                            <li><a class="dropdown-item d-flex align-items-center" href="#">Nouvelle intervention enregistrée</a></li>
+                            <li><a class="dropdown-item d-flex align-items-center" href="#">Rapport généré avec succès</a></li>
+                            <li><a class="dropdown-item text-center small text-gray-500" href="#">Voir toutes les alertes</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown no-arrow">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <span class="mr-2 d-none d-lg-inline text-gray-600 small">Admin</span>
+                            <img class="img-profile rounded-circle" src="https://via.placeholder.com/60">
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow animated--grow-in" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i> Profil</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i> Paramètres</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a id="logoutBtn" class="dropdown-item" href="#"><i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i> Déconnexion</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Page Content -->
+            <div class="container-fluid">
+                <h1 class="h3 mb-4 fw-bold text-danger">Top 3 des interventions récentes</h1>
+                <div class="row" id="cardsContainer"></div>
+            </div>
+
+            <!-- Formulaire CRUD intégré dans une grande card -->
+            <div id="crudContainer" style="display:none;" class="container-fluid px-4">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 bg-primary">
+                        <h4 class="m-0 font-weight-bold text-white">Détails de l'intervention</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="interventionForm">
+                            <input type="hidden" id="interventionId">
+                            <div class="row">
+                                <div class="col-md-6 mb-3"><label for="type">Type</label><input class="form-control" id="type" /></div>
+                                <div class="col-md-6 mb-3"><label for="lieu">Lieu</label><input class="form-control" id="lieu" /></div>
+                            </div>
+                            <div class="mb-3"><label for="description">Description</label><textarea class="form-control" id="description" rows="3"></textarea></div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3"><label for="statut">Statut</label><input class="form-control" id="statut" /></div>
+                                <div class="col-md-4 mb-3"><label for="equipe">Équipe</label><input class="form-control" id="equipe" /></div>
+                                <div class="col-md-4 mb-3"><label for="dateHeure">Date</label><input class="form-control" id="dateHeure" type="datetime-local" /></div>
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <button type="button" id="btnUpdate" class="btn btn-primary me-2">Mettre à jour</button>
+                                <button type="button" id="btnDelete" class="btn btn-danger me-2">Supprimer</button>
+                                <button type="button" id="btnCancel" class="btn btn-secondary">Annuler</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/startbootstrap-sb-admin-2/4.1.4/js/sb-admin-2.min.js"></script>
+
+<script>
+    const originalFetch = window.fetch;
+
+    window.fetch = async (input, init = {}) => {
+      init.headers = init.headers || {};
+      const token = localStorage.getItem('token');
+      if (token && !init.headers['Authorization']) {
+        init.headers['Authorization'] = 'Bearer ' + token;
+      }
+      return originalFetch(input, init);
+    };
+
+        async function chargerTop3Interventions() {
+          try {
+            const res = await fetch('/api/interventions');
+            const interventions = await res.json();
+            interventions.sort((a, b) => new Date(b.dateHeure) - new Date(a.dateHeure));
+            const top3 = interventions.slice(0, 3);
+
+            const container = document.getElementById('cardsContainer');
+            container.innerHTML = '';
+
+            top3.forEach(intervention => {
+              const color = intervention.typeIntervention.toLowerCase().includes('incendie') ? 'danger' :
+                            intervention.typeIntervention.toLowerCase().includes('accident') ? 'warning' : 'success';
+
+              const card = document.createElement('div');
+              card.className = 'col-xl-4 col-md-6 mb-4';
+              card.innerHTML = `
+                <div class="card border-left-${color} shadow h-100 py-2" style="cursor:pointer;">
+                  <div class="card-body">
+                    <div class="text-xs font-weight-bold text-${color} text-uppercase mb-1">${intervention.typeIntervention}</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">${intervention.lieu}</div>
+                    <div class="text-muted small">${new Date(intervention.dateHeure).toLocaleString('fr-FR')}</div>
+                  </div>
+                </div>`;
+              card.querySelector('.card').addEventListener('click', () => afficherCRUD(intervention));
+              container.appendChild(card);
+            });
+          } catch (err) {
+            alert('Erreur de chargement des interventions');
+          }
+        }
+
+        function afficherCRUD(intervention) {
+          document.getElementById('cardsContainer').style.display = 'none';
+          document.getElementById('crudContainer').style.display = 'block';
+
+          document.getElementById('interventionId').value = intervention.id;
+          document.getElementById('type').value = intervention.typeIntervention || '';
+          document.getElementById('description').value = intervention.description || '';
+          document.getElementById('lieu').value = intervention.lieu || '';
+          document.getElementById('statut').value = intervention.statut || '';
+          document.getElementById('equipe').value = intervention.equipe || '';
+          document.getElementById('dateHeure').value = intervention.dateHeure ? new Date(intervention.dateHeure).toISOString().slice(0, 16) : '';
+        }
+
+        document.getElementById('btnCancel').addEventListener('click', () => {
+          document.getElementById('crudContainer').style.display = 'none';
+          document.getElementById('cardsContainer').style.display = 'flex';
+        });
+
+        document.getElementById('btnUpdate').addEventListener('click', async () => {
+          const id = document.getElementById('interventionId').value;
+          const data = {
+            typeIntervention: document.getElementById('type').value,
+            description: document.getElementById('description').value,
+            lieu: document.getElementById('lieu').value,
+            statut: document.getElementById('statut').value,
+            equipe: document.getElementById('equipe').value,
+            dateHeure: document.getElementById('dateHeure').value
+          };
+          const res = await fetch(`/api/interventions/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+          });
+
+          if (res.ok) {
+            alert('Mise à jour réussie');
+            location.reload();
+          } else {
+            alert('Erreur lors de la mise à jour');
+          }
+        });
+
+        document.getElementById('btnDelete').addEventListener('click', async () => {
+          const id = document.getElementById('interventionId').value;
+          if (confirm("Confirmer la suppression ?")) {
+            const res = await fetch(`/api/interventions/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+              alert('Intervention supprimée');
+              location.reload();
+            } else {
+              alert('Échec de la suppression');
+            }
+          }
+        });
+    document.getElementById('logoutBtn').addEventListener('click', function(event) {
+      event.preventDefault();       // Empêche le lien de suivre l'URL "#"
+      localStorage.removeItem('token');  // Supprime le token dans le localStorage
+      window.location.href = 'login.html';  // Redirige vers ta page de login (ou accueil)
+    });
+
+
+        window.onload = chargerTop3Interventions;
+</script>
+</body>
+</html>

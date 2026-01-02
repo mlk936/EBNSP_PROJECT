@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Créer un Agent - eBNSP</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+  <div class="card shadow">
+    <div class="card-header bg-primary text-white">
+      <h4 class="mb-0">Créer un Agent</h4>
+    </div>
+    <div class="card-body">
+      <form id="agentForm">
+        <div class="mb-3">
+          <label for="nom" class="form-label">Nom</label>
+          <input type="text" class="form-control" id="nom" required>
+        </div>
+        <div class="mb-3">
+          <label for="prenom" class="form-label">Prénom</label>
+          <input type="text" class="form-control" id="prenom" required>
+        </div>
+        <div class="mb-3">
+          <label for="grade" class="form-label">Grade</label>
+          <input type="text" class="form-control" id="grade" required>
+        </div>
+        <div class="mb-3">
+          <label for="email" class="form-label">Adresse Email</label>
+          <input type="email" class="form-control" id="email" required>
+        </div>
+        <div class="mb-3">
+          <label for="motDePasse" class="form-label">Mot de passe</label>
+          <input type="password" class="form-control" id="motDePasse" required>
+        </div>
+
+        <input type="hidden" id="role" value="AGENT">
+
+        <button type="submit" class="btn btn-success">Créer Agent</button>
+      </form>
+
+      <div id="result" class="mt-3 fw-bold"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('agentForm');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const data = {
+      nom: document.getElementById('nom').value.trim(),
+      prenom: document.getElementById('prenom').value.trim(),
+      grade: document.getElementById('grade').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      motDePasse: document.getElementById('motDePasse').value,
+      role: "AGENT"
+    };
+
+    const resultDiv = document.getElementById('result');
+    const token = localStorage.getItem('jwtToken');
+
+    if (!token) {
+      resultDiv.innerHTML = `<span class="text-danger">❌ Vous devez être connecté.</span>`;
+      return;
+    }
+
+    try {
+      const response = await fetch('http://localhost:8080/api/utilisateurs', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(data)
+      });
+
+      const text = await response.text();
+
+      if (!response.ok) {
+        resultDiv.innerHTML = `<span class="text-danger">❌ Erreur : ${text}</span>`;
+        return;
+      }
+
+      const result = JSON.parse(text);
+      resultDiv.innerHTML = `<span class="text-success">✅ Agent créé avec succès (ID: ${result.id})</span>`;
+      form.reset();
+    } catch (err) {
+      resultDiv.innerHTML = `<span class="text-danger">❌ Erreur réseau : ${err.message}</span>`;
+    }
+  });
+</script>
+
+</body>
+</html>
